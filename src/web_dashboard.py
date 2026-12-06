@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import threading
 import time
 from wsgiref.simple_server import make_server
@@ -135,7 +136,10 @@ def application(environ, start_response):
     return [body]
 
 
-def run(host: str = "127.0.0.1", port: int = 8000) -> None:
+def run(host: str | None = None, port: int | None = None) -> None:
+    # Render (and most hosts) set PORT and require binding 0.0.0.0.
+    host = host or os.environ.get("HOST", "0.0.0.0")
+    port = port or int(os.environ.get("PORT", "8000"))
     _ensure_started()
     print(f"SentinelAI HUD live at http://{host}:{port} (Ctrl+C to stop)")
     with make_server(host, port, application) as server:
